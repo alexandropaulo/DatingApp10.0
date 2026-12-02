@@ -6,6 +6,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using System.Text;
+using API.Middleware;
 
 
 
@@ -53,6 +54,7 @@ var app = builder.Build();
 
 // Removido mas sera utilizado mais tarde para autenticar
 //app.UseAuthorization();
+app.UseMiddleware<ExceptionMiddleware>();
 app.UseCors(x => x.AllowAnyHeader().AllowAnyMethod()
       .WithOrigins("http://localhost:4200","https://localhost:4200"));
 
