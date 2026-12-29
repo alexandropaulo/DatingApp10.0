@@ -1,30 +1,53 @@
 using API.Data;
 using API.Entities;
+using API.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
+//using Microsoft.EntityFrameworkCore; //Alterado para usar o repositório IMembers
 
 namespace API.Controllers;
 /* Retirado deviddo a alteração para herdar da classe base
 [Route("api/[controller]")] //localhost:5001/members
 [ApiController]*/
 
-public class MembersController(AppDbContext context) : BaseApiController //ControllerBase Alterado para herdar da classe modelo
+ //ControllerBase Alterado para herdar da classe modelo
+//public class MembersController(AppDbContext context) : BaseApiController
+
+//Alterado para usar o repositório IMembers
+public class MembersController(IMemberRepository memberRepository) : BaseApiController 
 {
+    [Authorize]    
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<AppUser>>> GetMembers()
+    //Alterado para usar o repositório IMembers
+    //public async Task<ActionResult<IReadOnlyList<AppUser>>> GetMembers()
+    public async Task<ActionResult<IReadOnlyList<Member>>> GetMembers()
     {
-        var members = await context.Users.ToListAsync();
-        return members;
+        //Alterado para usar o repositório IMembers
+        //var members = await context.Users.ToListAsync();
+        //return members;
+
+        return Ok (await memberRepository.GetMembersAsync());
     }
 
-    [Authorize]
+
     [HttpGet("{id}")] //localhost:5001/members/bop=id
-    public async Task<ActionResult<AppUser>> GetMember(string id)
+    //Alterado para usar o repositório IMembers
+    //public async Task<ActionResult<AppUser>> GetMember(string id)
+    public async Task<ActionResult<Member>> GetMember(string id)
     {
-        var member = await context.Users.FindAsync(id);
+        //Alterado para usar o repositório IMembers
+        //var member = await context.Users.FindAsync(id);
+        var member = await memberRepository.GetMemberByIdAsync(id);     
         if (member == null) return NotFound();
         return member;
+        
+
+    }
+
+    [HttpGet("{id}/photos")]
+    public async Task<ActionResult<IReadOnlyList<Photo>>> GetMemberPhotos(string id)
+    {
+        return Ok (await memberRepository.GetPhotosForMemberAsync(id));
     }
 }
